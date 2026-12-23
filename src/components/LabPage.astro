@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatDate, getLabs, labPath, labsPath, slugOf, type Lab } from '../data/labs';
+import { copy, type Lang } from '../data/site';
+interface Props { lang: Lang; lab: Lab }
+const { lang, lab } = Astro.props;
+const { data } = lab;
+const t = copy[lang].labs;
+const { Content } = await render(lab);
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const twin = (await getLabs(other)).find((l) => slugOf(l) === slugOf(lab));
+---
+<Base lang={lang} title={data.title} description={data.summary} otherPath={twin ? labPath(other, twin) : labsPath(other)} translated={Boolean(twin)}>
+  <article>
+    <h1>{data.title}</h1>
+    <p class="ui meta">{formatDate(data.date, lang)}{data.tags.length > 0 && ` · ${data.tags.join(', ')}`}{data.draft && ` · ${t.draft}`}{data.repo && <> · <a href={data.repo}>{t.code}</a></>}</p>
+    <div class="prose"><Content /></div>
+  </article>
+</Base>

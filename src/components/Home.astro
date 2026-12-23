@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import monet from '../assets/monet.jpg';
+import shot from '../assets/opositandos.jpg';
+import Base from '../layouts/Base.astro';
+import LabRow from './LabRow.astro';
+import { getLabs, labsPath } from '../data/labs';
+import { copy, links, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = copy[lang];
+const other = lang === 'es' ? 'en' : 'es';
+const otherPath = lang === 'es' ? '/en/' : '/';
+const all = await getLabs(lang);
+---
+<Base lang={lang} front otherPath={otherPath}>
+  <div class="home">
+    <div class="copy">
+      <h1>Josema Cruz</h1>
+      <nav class="ui bar" aria-label={t.menu}>
+        <a href="#work">{t.work.title}</a><a href="#projects">{t.projects.title}</a><a href="#blog">{t.labs.title}</a>
+        <a class="end" href={otherPath} hreflang={other} lang={other}>{t.otherLang}</a>
+      </nav>
+      <p class="hook">{t.hook}</p>
+      {t.bio.map((p) => <p>{p}</p>)}
+      <p class="social">
+        <a href={links.linkedin} rel="me" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg></a>
+        <a href={links.github} rel="me" aria-label="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+      </p>
+
+      <section aria-labelledby="skills-h">
+        <h2 id="skills-h">{t.skills.title}</h2>
+        <dl class="skills">{t.skills.items.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p class="ui stack">{t.skills.stack}</p>
+      </section>
+
+      <section id="work" aria-labelledby="work-h">
+        <h2 id="work-h">{t.work.title}</h2>
+        <ol>{t.work.jobs.map((j) => (
+          <li class="item">
+            <p class="ui when">{j.when}</p>
+            <div><h3>{j.role} · <a href={j.url}>{j.company}</a></h3><p>{j.text}</p></div>
+          </li>
+        ))}</ol>
+      </section>
+
+      <section id="projects" aria-labelledby="projects-h">
+        <h2 id="projects-h">{t.projects.title}</h2>
+        <div class="item">
+          <Image class="thumb" src={shot} alt={t.projects.shot} widths={[260, 520, 900]} sizes="(max-width: 560px) 90vw, 130px" />
+          <div><h3><a href={links.opositandos}>Opositandos</a></h3><p>{t.projects.opositandos}</p><p><a href="#blog">{t.projects.how}</a></p></div>
+        </div>
+        <div class="item">
+          <p class="ui when">macOS</p>
+          <div><h3><a href={links.devinFlow}>Devin Flow</a></h3><p>{t.projects.devinFlow}</p></div>
+        </div>
+      </section>
+
+      <section id="blog" aria-labelledby="blog-h">
+        <h2 id="blog-h">{t.labs.title}</h2>
+        {all.length ? <ol class="rows">{all.slice(0, 6).map((l) => <LabRow lang={lang} lab={l} />)}</ol> : <p>{t.labs.empty}</p>}
+        {all.length > 6 && <p class="after"><a href={labsPath(lang)}>{t.labs.all}</a></p>}
+      </section>
+
+      <section aria-labelledby="edu-h">
+        <h2 id="edu-h">{t.education.title}</h2>
+        <ul class="rows">
+          {t.education.items.map((e) => <li class="row"><span>{e.name}<small>{e.where}</small></span><span class="ui">{e.when}</span></li>)}
+        </ul>
+      </section>
+      <footer class="ui"><p>{t.place}</p><p>{t.paint}</p></footer>
+    </div>
+    <div class="art"><Image src={monet} alt={t.paint} widths={[480, 800, 1280]} sizes="(max-width: 959px) 92vw, 66vh" quality={62} loading="eager" fetchpriority="high" /></div>
+  </div>
+</Base>

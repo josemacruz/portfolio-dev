@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import LabRow from './LabRow.astro';
+import { getLabs, labsPath } from '../data/labs';
+import { copy, type Lang } from '../data/site';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = copy[lang].labs;
+const labs = await getLabs(lang);
+---
+<Base lang={lang} title={t.title} description={t.text} otherPath={labsPath(lang === 'es' ? 'en' : 'es')}>
+  <h1>{t.title}</h1>
+  <p>{t.text}</p>
+  {labs.length ? <ol class="rows">{labs.map((l) => <LabRow lang={lang} lab={l} />)}</ol> : <p>{t.empty}</p>}
+  <p class="after"><a href={`${labsPath(lang)}rss.xml`}>{t.rss}</a></p>
+</Base>
