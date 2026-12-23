@@ -1,0 +1,45 @@
+---
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+import { labsPath } from '../data/labs';
+import { copy, type Lang } from '../data/site';
+interface Props { lang: Lang; title?: string; description?: string; otherPath: string; translated?: boolean; front?: boolean }
+const { lang, otherPath, translated = true, front = false } = Astro.props;
+const t = copy[lang];
+const title = Astro.props.title ? `${Astro.props.title} · Josema Cruz` : t.title;
+const description = Astro.props.description ?? t.description;
+const home = lang === 'es' ? '/' : '/en/';
+const other = lang === 'es' ? 'en' : 'es';
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : undefined);
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <title>{title}</title>
+    <meta name="claude:search" content={`${description} Portfolio, CV, blog.`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1a18" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {Astro.site && (
+      <>
+        <link rel="canonical" href={abs(Astro.url.pathname)} />
+        <meta property="og:url" content={abs(Astro.url.pathname)} />
+        {translated && <link rel="alternate" hreflang={lang} href={abs(Astro.url.pathname)} />}
+        {translated && <link rel="alternate" hreflang={other} href={abs(otherPath)} />}
+      </>
+    )}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={t.labs.title} href={`${labsPath(lang)}rss.xml`} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <main id="main" class:list={{ page: !front }}>
+      {!front && <nav class="ui back" aria-label={t.menu}><a href={home}>Josema Cruz</a><a href={otherPath} hreflang={other} lang={other}>{t.otherLang}</a></nav>}
+      <slot />
+    </main>
+  </body>
+</html>

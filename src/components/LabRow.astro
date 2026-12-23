@@ -1,0 +1,7 @@
+---
+import { labPath, type Lab } from '../data/labs';
+import { copy, type Lang } from '../data/site';
+interface Props { lang: Lang; lab: Lab }
+const { lang, lab: { data }, lab } = Astro.props;
+---
+<li><a class="row" href={labPath(lang, lab)}><span>{data.title}</span><span class="ui">{data.tags[0]}{data.draft && ` · ${copy[lang].labs.draft}`}</span></a></li>
